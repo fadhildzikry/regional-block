@@ -1,0 +1,1381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ER Regional Blocks — Emergency Physician Reference</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Syne:wght@700;800&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0d12;
+    --panel: #0f1319;
+    --border: #1e2530;
+    --accent: #00e5c8;
+    --accent2: #ff4d6d;
+    --accent3: #f5a623;
+    --text: #d4dce8;
+    --muted: #5a6a80;
+    --card: #131922;
+    --highlight: rgba(0,229,200,0.07);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Scanline overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.03) 2px, rgba(0,0,0,0.03) 4px);
+    pointer-events: none;
+    z-index: 9999;
+  }
+
+  header {
+    padding: 32px 40px 24px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: flex-end;
+    gap: 24px;
+    background: linear-gradient(180deg, #0d1520 0%, var(--bg) 100%);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    backdrop-filter: blur(12px);
+  }
+
+  .logo-block {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .logo-tag {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    color: var(--accent);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+  }
+
+  h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(22px, 3vw, 36px);
+    font-weight: 800;
+    color: #fff;
+    line-height: 1;
+    letter-spacing: -1px;
+  }
+
+  h1 span { color: var(--accent); }
+
+  .header-meta {
+    margin-left: auto;
+    text-align: right;
+  }
+
+  .badge {
+    display: inline-block;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    padding: 3px 10px;
+    border-radius: 2px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    font-weight: 600;
+  }
+
+  .badge-trauma { background: rgba(255,77,109,0.15); color: var(--accent2); border: 1px solid rgba(255,77,109,0.3); }
+  .badge-count { background: rgba(0,229,200,0.1); color: var(--accent); border: 1px solid rgba(0,229,200,0.25); }
+
+  .layout {
+    display: grid;
+    grid-template-columns: 300px 1fr;
+    min-height: calc(100vh - 85px);
+  }
+
+  /* SIDEBAR */
+  aside {
+    border-right: 1px solid var(--border);
+    padding: 20px 0;
+    position: sticky;
+    top: 85px;
+    height: calc(100vh - 85px);
+    overflow-y: auto;
+  }
+
+  aside::-webkit-scrollbar { width: 4px; }
+  aside::-webkit-scrollbar-track { background: transparent; }
+  aside::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+  .sidebar-section {
+    padding: 8px 20px 4px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-top: 8px;
+  }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 20px;
+    cursor: pointer;
+    border-left: 2px solid transparent;
+    transition: all 0.15s ease;
+    position: relative;
+  }
+
+  .nav-item:hover {
+    background: var(--highlight);
+    border-left-color: var(--accent);
+  }
+
+  .nav-item.active {
+    background: var(--highlight);
+    border-left-color: var(--accent);
+  }
+
+  .nav-item.active .nav-label { color: var(--accent); }
+
+  .nav-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .nav-label {
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--text);
+    line-height: 1.2;
+  }
+
+  .nav-sub {
+    font-size: 10px;
+    color: var(--muted);
+    font-family: 'IBM Plex Mono', monospace;
+  }
+
+  /* MAIN */
+  main {
+    padding: 40px 48px;
+    max-width: 960px;
+  }
+
+  .overview-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 40px;
+  }
+
+  .stat-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 18px 20px;
+  }
+
+  .stat-card .num {
+    font-family: 'Syne', sans-serif;
+    font-size: 32px;
+    font-weight: 800;
+    color: var(--accent);
+    line-height: 1;
+  }
+
+  .stat-card .label {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 4px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-family: 'IBM Plex Mono', monospace;
+  }
+
+  /* Block Detail */
+  .block-view { display: none; }
+  .block-view.visible { display: block; }
+  .overview-view { display: block; }
+  .overview-view.hidden { display: none; }
+
+  .block-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 28px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .block-title-area h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(20px, 2.5vw, 28px);
+    font-weight: 800;
+    color: #fff;
+    letter-spacing: -0.5px;
+    margin-bottom: 6px;
+  }
+
+  .block-title-area .subtitle {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 1px;
+  }
+
+  .difficulty-badge {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    padding: 4px 12px;
+    border-radius: 2px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-weight: 600;
+    flex-shrink: 0;
+    margin-top: 4px;
+  }
+
+  .diff-easy { background: rgba(0,229,200,0.1); color: var(--accent); border: 1px solid rgba(0,229,200,0.2); }
+  .diff-moderate { background: rgba(245,166,35,0.1); color: var(--accent3); border: 1px solid rgba(245,166,35,0.2); }
+  .diff-advanced { background: rgba(255,77,109,0.1); color: var(--accent2); border: 1px solid rgba(255,77,109,0.2); }
+
+  .content-cols {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin-bottom: 20px;
+  }
+
+  .content-box {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 20px;
+  }
+
+  .content-box.full { grid-column: 1 / -1; }
+
+  .box-title {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .box-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  ul.bullet-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  ul.bullet-list li {
+    font-size: 13px;
+    color: var(--text);
+    padding-left: 16px;
+    position: relative;
+    line-height: 1.5;
+  }
+
+  ul.bullet-list li::before {
+    content: '▸';
+    position: absolute;
+    left: 0;
+    color: var(--accent);
+    font-size: 10px;
+    top: 2px;
+  }
+
+  ul.bullet-list li.warn::before { color: var(--accent2); }
+  ul.bullet-list li.note::before { color: var(--accent3); }
+
+  .procedure-steps {
+    counter-reset: step;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .procedure-steps li {
+    counter-increment: step;
+    display: flex;
+    gap: 14px;
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--text);
+  }
+
+  .procedure-steps li::before {
+    content: counter(step, decimal-leading-zero);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    background: rgba(0,229,200,0.08);
+    border: 1px solid rgba(0,229,200,0.2);
+    border-radius: 3px;
+    padding: 2px 6px;
+    min-width: 32px;
+    height: 22px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .drug-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+  }
+
+  .drug-table th {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding: 8px 12px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .drug-table td {
+    padding: 9px 12px;
+    border-bottom: 1px solid rgba(30,37,48,0.5);
+    color: var(--text);
+    vertical-align: top;
+  }
+
+  .drug-table tr:last-child td { border-bottom: none; }
+  .drug-table td:first-child { color: var(--accent3); font-weight: 500; font-family: 'IBM Plex Mono', monospace; font-size: 12px; }
+
+  .yt-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(255,77,109,0.1);
+    color: var(--accent2);
+    border: 1px solid rgba(255,77,109,0.25);
+    border-radius: 4px;
+    padding: 10px 18px;
+    font-size: 12.5px;
+    font-weight: 500;
+    text-decoration: none;
+    transition: all 0.2s;
+    cursor: pointer;
+    font-family: 'Inter', sans-serif;
+  }
+
+  .yt-button:hover {
+    background: rgba(255,77,109,0.2);
+    border-color: rgba(255,77,109,0.5);
+    transform: translateY(-1px);
+  }
+
+  .yt-button svg { flex-shrink: 0; }
+
+  .us-note {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(245,166,35,0.08);
+    border: 1px solid rgba(245,166,35,0.2);
+    border-radius: 4px;
+    padding: 6px 12px;
+    font-size: 11.5px;
+    color: var(--accent3);
+    font-family: 'IBM Plex Mono', monospace;
+    margin-bottom: 16px;
+  }
+
+  .anatomy-text {
+    font-size: 13px;
+    line-height: 1.7;
+    color: var(--text);
+  }
+
+  .anatomy-text strong { color: var(--accent); font-weight: 500; }
+
+  /* Overview cards */
+  .blocks-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 12px;
+    margin-top: 8px;
+  }
+
+  .block-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 16px 18px;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .block-card::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 3px;
+  }
+
+  .block-card:hover {
+    border-color: var(--accent);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+  }
+
+  .block-card .card-name {
+    font-family: 'Syne', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 4px;
+  }
+
+  .block-card .card-region {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .card-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-top: 8px;
+  }
+
+  .card-tag {
+    font-size: 10px;
+    padding: 2px 7px;
+    border-radius: 2px;
+    font-family: 'IBM Plex Mono', monospace;
+    background: rgba(0,229,200,0.07);
+    color: var(--accent);
+    border: 1px solid rgba(0,229,200,0.15);
+  }
+
+  .intro-text {
+    font-size: 13.5px;
+    line-height: 1.8;
+    color: var(--muted);
+    margin-bottom: 28px;
+    max-width: 700px;
+    border-left: 2px solid var(--accent);
+    padding-left: 16px;
+  }
+
+  .section-head {
+    font-family: 'Syne', sans-serif;
+    font-size: 18px;
+    font-weight: 800;
+    color: #fff;
+    margin-bottom: 4px;
+  }
+
+  .section-head span { color: var(--accent); }
+
+  .divider {
+    height: 1px;
+    background: var(--border);
+    margin: 12px 0 20px;
+  }
+
+  .back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--muted);
+    cursor: pointer;
+    margin-bottom: 24px;
+    transition: color 0.15s;
+    font-family: 'IBM Plex Mono', monospace;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .back-btn:hover { color: var(--accent); }
+
+  .principle-box {
+    background: linear-gradient(135deg, rgba(0,229,200,0.05), rgba(0,229,200,0.02));
+    border: 1px solid rgba(0,229,200,0.2);
+    border-radius: 6px;
+    padding: 20px;
+    margin-bottom: 32px;
+  }
+
+  .principle-box p {
+    font-size: 13.5px;
+    line-height: 1.8;
+    color: var(--text);
+  }
+
+  .principle-box strong { color: var(--accent); }
+
+  @media (max-width: 768px) {
+    .layout { grid-template-columns: 1fr; }
+    aside { position: static; height: auto; border-right: none; border-bottom: 1px solid var(--border); display: flex; flex-wrap: wrap; gap: 4px; padding: 12px; }
+    .nav-item { padding: 6px 10px; border-left: none; border: 1px solid var(--border); border-radius: 4px; }
+    .sidebar-section { display: none; }
+    main { padding: 24px 20px; }
+    .content-cols { grid-template-columns: 1fr; }
+    .overview-grid { grid-template-columns: 1fr 1fr; }
+    header { padding: 20px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-block">
+    <span class="logo-tag">// Emergency Medicine Reference</span>
+    <h1>ER <span>Regional</span> Blocks</h1>
+  </div>
+  <div class="header-meta" style="margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:6px">
+    <span class="badge badge-trauma">⚡ Trauma Pain</span>
+    <span class="badge badge-count" id="block-count-badge">14 Blocks</span>
+  </div>
+</header>
+
+<div class="layout">
+  <aside id="sidebar">
+    <div class="sidebar-section">Upper Extremity</div>
+    <div class="nav-item" data-block="brachial" onclick="showBlock('brachial')">
+      <div class="nav-dot" style="background:#00e5c8"></div>
+      <div>
+        <div class="nav-label">Brachial Plexus</div>
+        <div class="nav-sub">Interscalene / Supraclavicular</div>
+      </div>
+    </div>
+    <div class="nav-item" data-block="axillary" onclick="showBlock('axillary')">
+      <div class="nav-dot" style="background:#00e5c8"></div>
+      <div>
+        <div class="nav-label">Axillary Block</div>
+        <div class="nav-sub">Distal brachial plexus</div>
+      </div>
+    </div>
+    <div class="nav-item" data-block="wrist" onclick="showBlock('wrist')">
+      <div class="nav-dot" style="background:#00e5c8"></div>
+      <div>
+        <div class="nav-label">Wrist Block</div>
+        <div class="nav-sub">Median / Ulnar / Radial</div>
+      </div>
+    </div>
+    <div class="nav-item" data-block="digital" onclick="showBlock('digital')">
+      <div class="nav-dot" style="background:#00e5c8"></div>
+      <div>
+        <div class="nav-label">Digital / Ring Block</div>
+        <div class="nav-sub">Finger degloving, nail injuries</div>
+      </div>
+    </div>
+    <div class="nav-item" data-block="hematoma" onclick="showBlock('hematoma')">
+      <div class="nav-dot" style="background:#00e5c8"></div>
+      <div>
+        <div class="nav-label">Hematoma Block</div>
+        <div class="nav-sub">Distal radius / fractures</div>
+      </div>
+    </div>
+
+    <div class="sidebar-section">Thorax</div>
+    <div class="nav-item" data-block="serratus" onclick="showBlock('serratus')">
+      <div class="nav-dot" style="background:#f5a623"></div>
+      <div>
+        <div class="nav-label">Serratus Anterior</div>
+        <div class="nav-sub">Rib fractures, flail chest</div>
+      </div>
+    </div>
+    <div class="nav-item" data-block="erector" onclick="showBlock('erector')">
+      <div class="nav-dot" style="background:#f5a623"></div>
+      <div>
+        <div class="nav-label">Erector Spinae (ESP)</div>
+        <div class="nav-sub">Multilevel rib / thoracic</div>
+      </div>
+    </div>
+    <div class="nav-item" data-block="intercostal" onclick="showBlock('intercostal')">
+      <div class="nav-dot" style="background:#f5a623"></div>
+      <div>
+        <div class="nav-label">Intercostal Block</div>
+        <div class="nav-sub">Single rib fracture</div>
+      </div>
+    </div>
+
+    <div class="sidebar-section">Lower Extremity</div>
+    <div class="nav-item" data-block="fascia" onclick="showBlock('fascia')">
+      <div class="nav-dot" style="background:#ff4d6d"></div>
+      <div>
+        <div class="nav-label">Fascia Iliaca / FICB</div>
+        <div class="nav-sub">Hip, femur fractures</div>
+      </div>
+    </div>
+    <div class="nav-item" data-block="femoral" onclick="showBlock('femoral')">
+      <div class="nav-dot" style="background:#ff4d6d"></div>
+      <div>
+        <div class="nav-label">Femoral Nerve Block</div>
+        <div class="nav-sub">Femur shaft, knee</div>
+      </div>
+    </div>
+    <div class="nav-item" data-block="ankle" onclick="showBlock('ankle')">
+      <div class="nav-dot" style="background:#ff4d6d"></div>
+      <div>
+        <div class="nav-label">Ankle Block</div>
+        <div class="nav-sub">Foot trauma, open fractures</div>
+      </div>
+    </div>
+    <div class="nav-item" data-block="popliteal" onclick="showBlock('popliteal')">
+      <div class="nav-dot" style="background:#ff4d6d"></div>
+      <div>
+        <div class="nav-label">Popliteal Sciatic</div>
+        <div class="nav-sub">Distal leg / foot</div>
+      </div>
+    </div>
+
+    <div class="sidebar-section">Head / Face</div>
+    <div class="nav-item" data-block="infraorbital" onclick="showBlock('infraorbital')">
+      <div class="nav-dot" style="background:#a78bfa"></div>
+      <div>
+        <div class="nav-label">Infraorbital Block</div>
+        <div class="nav-sub">Midface trauma, lip lacs</div>
+      </div>
+    </div>
+    <div class="nav-item" data-block="mental" onclick="showBlock('mental')">
+      <div class="nav-dot" style="background:#a78bfa"></div>
+      <div>
+        <div class="nav-label">Mental Nerve Block</div>
+        <div class="nav-sub">Lower lip, chin lacs</div>
+      </div>
+    </div>
+  </aside>
+
+  <main>
+    <!-- OVERVIEW -->
+    <div class="overview-view" id="overview-view">
+      <p class="intro-text">
+        Regional anaesthesia in the ED provides superior, opioid-sparing analgesia for major trauma. 
+        These blocks are safe, effective, and increasingly performed under <strong>ultrasound guidance</strong> — many can be done within minutes of patient arrival.
+      </p>
+
+      <div class="principle-box">
+        <p>
+          <strong>Core principle:</strong> Think of regional blocks as your first-line tool, not a rescue after IV opioids fail. 
+          For a degloving finger → digital block immediately. Flail chest / multiple rib fractures → <strong>Serratus Anterior or ESP block</strong> (game-changer for respiratory mechanics). 
+          Femur fracture → Fascia Iliaca / Femoral nerve block before imaging. Foot trauma → ankle block or popliteal sciatic.
+          Most blocks listed here can be done by a trained EP with a linear US probe. <strong>Use US whenever available.</strong>
+        </p>
+      </div>
+
+      <div class="overview-grid">
+        <div class="stat-card">
+          <div class="num">14</div>
+          <div class="label">Blocks Covered</div>
+        </div>
+        <div class="stat-card">
+          <div class="num" style="color:var(--accent3)">4</div>
+          <div class="label">Body Regions</div>
+        </div>
+        <div class="stat-card">
+          <div class="num" style="color:var(--accent2)">US</div>
+          <div class="label">Guided Preferred</div>
+        </div>
+      </div>
+
+      <div class="section-head">Upper <span>Extremity</span></div>
+      <div class="divider"></div>
+      <div class="blocks-grid">
+        <div class="block-card" onclick="showBlock('brachial')" style="--c:#00e5c8">
+          <div style="position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--accent)"></div>
+          <div class="card-name">Brachial Plexus</div>
+          <div class="card-region">Interscalene / Supraclavicular</div>
+          <div class="card-tags"><span class="card-tag">Shoulder</span><span class="card-tag">Humerus</span><span class="card-tag">Elbow</span></div>
+          <div class="difficulty-badge diff-advanced" style="margin-top:10px;display:inline-block">Advanced</div>
+        </div>
+        <div class="block-card" onclick="showBlock('axillary')">
+          <div style="position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--accent)"></div>
+          <div class="card-name">Axillary Block</div>
+          <div class="card-region">Distal brachial plexus</div>
+          <div class="card-tags"><span class="card-tag">Forearm</span><span class="card-tag">Wrist</span><span class="card-tag">Hand</span></div>
+          <div class="difficulty-badge diff-moderate" style="margin-top:10px;display:inline-block">Moderate</div>
+        </div>
+        <div class="block-card" onclick="showBlock('wrist')">
+          <div style="position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--accent)"></div>
+          <div class="card-name">Wrist Block</div>
+          <div class="card-region">3 nerves at wrist</div>
+          <div class="card-tags"><span class="card-tag">Hand</span><span class="card-tag">Fingers</span></div>
+          <div class="difficulty-badge diff-easy" style="margin-top:10px;display:inline-block">Easy</div>
+        </div>
+        <div class="block-card" onclick="showBlock('digital')">
+          <div style="position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--accent)"></div>
+          <div class="card-name">Digital / Ring Block</div>
+          <div class="card-region">Individual finger</div>
+          <div class="card-tags"><span class="card-tag">Degloving</span><span class="card-tag">Nail</span><span class="card-tag">Laceration</span></div>
+          <div class="difficulty-badge diff-easy" style="margin-top:10px;display:inline-block">Easy</div>
+        </div>
+        <div class="block-card" onclick="showBlock('hematoma')">
+          <div style="position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--accent)"></div>
+          <div class="card-name">Hematoma Block</div>
+          <div class="card-region">Fracture site injection</div>
+          <div class="card-tags"><span class="card-tag">Colles'</span><span class="card-tag">Closed Fx</span></div>
+          <div class="difficulty-badge diff-easy" style="margin-top:10px;display:inline-block">Easy</div>
+        </div>
+      </div>
+
+      <div class="section-head" style="margin-top:36px">Thorax <span>/ Chest</span></div>
+      <div class="divider"></div>
+      <div class="blocks-grid">
+        <div class="block-card" onclick="showBlock('serratus')">
+          <div style="position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--accent3)"></div>
+          <div class="card-name">Serratus Anterior</div>
+          <div class="card-region">Fascial plane block</div>
+          <div class="card-tags"><span class="card-tag">Flail Chest</span><span class="card-tag">Rib Fx</span><span class="card-tag">Pneumo</span></div>
+          <div class="difficulty-badge diff-moderate" style="margin-top:10px;display:inline-block">Moderate</div>
+        </div>
+        <div class="block-card" onclick="showBlock('erector')">
+          <div style="position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--accent3)"></div>
+          <div class="card-name">Erector Spinae (ESP)</div>
+          <div class="card-region">Paravertebral equivalent</div>
+          <div class="card-tags"><span class="card-tag">Multi-Rib</span><span class="card-tag">Posterior</span><span class="card-tag">Thoracic</span></div>
+          <div class="difficulty-badge diff-moderate" style="margin-top:10px;display:inline-block">Moderate</div>
+        </div>
+        <div class="block-card" onclick="showBlock('intercostal')">
+          <div style="position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--accent3)"></div>
+          <div class="card-name">Intercostal Block</div>
+          <div class="card-region">Single rib level</div>
+          <div class="card-tags"><span class="card-tag">Single Rib Fx</span><span class="card-tag">Rapid</span></div>
+          <div class="difficulty-badge diff-easy" style="margin-top:10px;display:inline-block">Easy</div>
+        </div>
+      </div>
+
+      <div class="section-head" style="margin-top:36px">Lower <span>Extremity</span></div>
+      <div class="divider"></div>
+      <div class="blocks-grid">
+        <div class="block-card" onclick="showBlock('fascia')">
+          <div style="position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--accent2)"></div>
+          <div class="card-name">Fascia Iliaca (FICB)</div>
+          <div class="card-region">3-in-1 inguinal</div>
+          <div class="card-tags"><span class="card-tag">Hip Fx</span><span class="card-tag">NOF</span><span class="card-tag">Femur</span></div>
+          <div class="difficulty-badge diff-easy" style="margin-top:10px;display:inline-block">Easy</div>
+        </div>
+        <div class="block-card" onclick="showBlock('femoral')">
+          <div style="position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--accent2)"></div>
+          <div class="card-name">Femoral Nerve Block</div>
+          <div class="card-region">Femoral triangle</div>
+          <div class="card-tags"><span class="card-tag">Femur Shaft</span><span class="card-tag">Knee</span></div>
+          <div class="difficulty-badge diff-moderate" style="margin-top:10px;display:inline-block">Moderate</div>
+        </div>
+        <div class="block-card" onclick="showBlock('ankle')">
+          <div style="position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--accent2)"></div>
+          <div class="card-name">Ankle Block</div>
+          <div class="card-region">5 nerves at ankle</div>
+          <div class="card-tags"><span class="card-tag">Foot Fx</span><span class="card-tag">Open Wound</span></div>
+          <div class="difficulty-badge diff-moderate" style="margin-top:10px;display:inline-block">Moderate</div>
+        </div>
+        <div class="block-card" onclick="showBlock('popliteal')">
+          <div style="position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--accent2)"></div>
+          <div class="card-name">Popliteal Sciatic</div>
+          <div class="card-region">Posterior knee fossa</div>
+          <div class="card-tags"><span class="card-tag">Distal Leg</span><span class="card-tag">Ankle</span></div>
+          <div class="difficulty-badge diff-moderate" style="margin-top:10px;display:inline-block">Moderate</div>
+        </div>
+      </div>
+
+      <div class="section-head" style="margin-top:36px">Head <span>/ Face</span></div>
+      <div class="divider"></div>
+      <div class="blocks-grid">
+        <div class="block-card" onclick="showBlock('infraorbital')">
+          <div style="position:absolute;left:0;top:0;bottom:0;width:3px;background:#a78bfa"></div>
+          <div class="card-name">Infraorbital Block</div>
+          <div class="card-region">CN V2 branch</div>
+          <div class="card-tags"><span class="card-tag">Midface</span><span class="card-tag">Lip Lac</span></div>
+          <div class="difficulty-badge diff-easy" style="margin-top:10px;display:inline-block">Easy</div>
+        </div>
+        <div class="block-card" onclick="showBlock('mental')">
+          <div style="position:absolute;left:0;top:0;bottom:0;width:3px;background:#a78bfa"></div>
+          <div class="card-name">Mental Nerve Block</div>
+          <div class="card-region">CN V3 branch</div>
+          <div class="card-tags"><span class="card-tag">Lower Lip</span><span class="card-tag">Chin</span></div>
+          <div class="difficulty-badge diff-easy" style="margin-top:10px;display:inline-block">Easy</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- BLOCK DETAILS (generated dynamically) -->
+    <div class="block-view" id="block-detail">
+      <div class="back-btn" onclick="showOverview()">← Back to All Blocks</div>
+      <div id="block-content"></div>
+    </div>
+  </main>
+</div>
+
+<script>
+const blocks = {
+  digital: {
+    name: "Digital / Ring Block",
+    subtitle: "INDIVIDUAL FINGER ANAESTHESIA",
+    region: "Upper Extremity",
+    difficulty: "easy",
+    color: "#00e5c8",
+    trauma: "Degloving injuries, nail bed avulsions, finger fractures, complex lacerations",
+    anatomy: `Each finger is supplied by <strong>4 digital nerves</strong> — 2 dorsal and 2 volar branches running alongside the phalanges. 
+    The ring block deposits local anaesthetic around the base of the finger (or in the web spaces), 
+    interrupting all 4 branches. The <strong>transthecal</strong> (flexor sheath) approach uses just 1 injection through the A1 pulley.`,
+    indications: ["Finger degloving / ring avulsion injuries","Nail bed lacerations and subungual haematoma drainage","Finger fracture reduction","Tendon repair in digit","Abscess drainage distal phalanx"],
+    contraindications: ["Active infection at injection site","Vascular insufficiency (caution — avoid epinephrine in ring block)","Not suitable for thumb (use metacarpal block)"],
+    drugs: [
+      {drug:"Lidocaine 1-2%", dose:"2–4 mL per web space (4–8 mL total)", onset:"5–10 min", duration:"1–2 hr"},
+      {drug:"Bupivacaine 0.25–0.5%", dose:"2–3 mL per web space", onset:"15–20 min", duration:"4–8 hr"},
+      {drug:"Ropivacaine 0.5%", dose:"2–3 mL per web space", onset:"10–15 min", duration:"6–8 hr"},
+    ],
+    warning: "⚠️ NO EPINEPHRINE in digital blocks (end artery). Risk of digital ischaemia.",
+    procedure: [
+      "Position: Dorsum of hand facing up. Identify base of affected finger.",
+      "Landmark: Insert 25G needle at the lateral base of the finger in the web space, perpendicular to skin.",
+      "Advance needle to the volar surface — feel 'give' through skin, aspirate, then inject 2 mL as you slowly withdraw to the dorsum.",
+      "Repeat on the medial web space (opposite side of finger).",
+      "Alternative — Transthecal: Insert at A1 pulley at MCP crease, into flexor sheath. Inject 3–4 mL; easy resistance-free injection.",
+      "Wait 5–10 minutes and test with blunt probe before procedure."
+    ],
+    ytQuery: "digital ring block procedure emergency ultrasound",
+    ytLink: "https://www.youtube.com/results?search_query=digital+ring+block+er+procedure+technique",
+    notes: ["For thumb: use metacarpal block at MC head, not ring block","Transthecal approach requires less volume and only 1 puncture","Test adequacy with gentle pinch before starting","For degloving: full ring block first, then reassess vascularity"]
+  },
+  hematoma: {
+    name: "Hematoma Block",
+    subtitle: "FRACTURE SITE INFILTRATION",
+    region: "Upper Extremity",
+    difficulty: "easy",
+    color: "#00e5c8",
+    trauma: "Distal radius fractures (Colles', Smith's), closed metacarpal fractures, other closed long bone fractures requiring reduction",
+    anatomy: `A fracture haematoma forms within the first minutes of injury. 
+    By injecting local anaesthetic <strong>directly into the haematoma</strong>, it diffuses around the periosteal nerve endings at the fracture site. 
+    Aspirating blood back confirms correct placement in the haematoma cavity. Landmark-based or US-guided.`,
+    indications: ["Distal radius / Colles' fracture reduction","Closed metacarpal fracture reduction","Closed ulnar fractures","Any closed fracture requiring manipulation without GA"],
+    contraindications: ["Open fractures (infection risk)","Overlying skin infection","Need for precise motor-sparing anaesthesia","Anticoagulation (relative)"],
+    drugs: [
+      {drug:"Lidocaine 1% (plain)", dose:"5–10 mL into haematoma", onset:"5–10 min", duration:"1–2 hr"},
+      {drug:"Bupivacaine 0.25%", dose:"5–10 mL into haematoma", onset:"10–15 min", duration:"4–6 hr"},
+    ],
+    warning: "⚠️ NO epinephrine. Aspirate blood first to confirm placement. Max dose applies — do not exceed.",
+    procedure: [
+      "Clean the fracture site with antiseptic. Identify the fracture on X-ray.",
+      "Use a 21–23G needle, approach from dorsal aspect of distal radius at 45° to skin.",
+      "Advance into the fracture site — aspirate: you should get back dark blood/haematoma confirming correct position.",
+      "Inject 5–10 mL of 1% lignocaine slowly. If resistance: reposition.",
+      "Wait 5–10 minutes. Test pain relief before attempting reduction.",
+      "Perform ORIF / reduction as usual. Consider Bier's block for more complex reductions."
+    ],
+    ytQuery: "hematoma block distal radius fracture ER reduction",
+    ytLink: "https://www.youtube.com/results?search_query=hematoma+block+distal+radius+fracture+emergency",
+    notes: ["Comparable efficacy to Bier's block for distal radius fractures","Simpler, faster, no IV access needed at fracture site","Failure rate ~10-15% — have IV analgesia backup ready","Ultrasound confirmation improves accuracy"]
+  },
+  wrist: {
+    name: "Wrist Block",
+    subtitle: "MEDIAN + ULNAR + RADIAL NERVE",
+    region: "Upper Extremity",
+    difficulty: "easy",
+    color: "#00e5c8",
+    trauma: "Hand lacerations, metacarpal fractures, complex hand wounds requiring extensive debridement or repair",
+    anatomy: `Three nerves are targeted at the wrist:<br>
+    <strong>Median nerve</strong>: between palmaris longus and FCR tendons, just proximal to wrist crease.<br>
+    <strong>Ulnar nerve</strong>: medial to FCU tendon; artery is lateral — aspirate first.<br>
+    <strong>Radial nerve (superficial)</strong>: subcutaneous over radial snuffbox — fan injection.`,
+    indications: ["Complex hand lacerations (multiple digits / palm)","Metacarpal fractures","Hand foreign body removal","Burns to hand requiring debridement","Pre-procedural analgesia for hand crush injuries"],
+    contraindications: ["Infections at injection sites","Need for intrinsic hand muscle function testing","Allergy to local anaesthetic"],
+    drugs: [
+      {drug:"Lidocaine 1%", dose:"3–5 mL per nerve (3 injections)", onset:"5–10 min", duration:"1–2 hr"},
+      {drug:"Bupivacaine 0.25-0.5%", dose:"3–5 mL per nerve", onset:"15 min", duration:"6–8 hr"},
+    ],
+    warning: "⚠️ Aspirate before ulnar injection (ulnar artery nearby). Use US for ulnar nerve.",
+    procedure: [
+      "Position: Supine wrist, slightly extended (small roll under wrist).",
+      "MEDIAN: Insert 25G needle between palmaris longus (PL) and flexor carpi radialis (FCR) tendons at proximal wrist crease. Advance 0.5–1 cm, fan inject 3–5 mL.",
+      "ULNAR: Inject medial to FCU tendon, just lateral to ulnar styloid. Aspirate carefully (avoid artery), inject 3–5 mL.",
+      "RADIAL (superficial): Subcutaneous fan injection from radial styloid to dorsum of wrist — 4–5 mL subcutaneous ring.",
+      "Wait 10–15 minutes. Test each nerve's sensory territory before proceeding.",
+      "US guidance for median and ulnar nerves significantly improves success rates."
+    ],
+    ytQuery: "wrist block median ulnar radial nerve emergency ultrasound",
+    ytLink: "https://www.youtube.com/results?search_query=wrist+nerve+block+median+ulnar+radial+emergency+procedure",
+    notes: ["Can block all 3 nerves for full hand anaesthesia","No tourniquet needed unlike IV regional","US guidance: median nerve appears as honeycomb at wrist","Good alternative when brachial plexus block not available"]
+  },
+  brachial: {
+    name: "Brachial Plexus Block",
+    subtitle: "INTERSCALENE / SUPRACLAVICULAR APPROACH",
+    region: "Upper Extremity",
+    difficulty: "advanced",
+    color: "#00e5c8",
+    trauma: "Shoulder dislocations, proximal humerus fractures, upper arm trauma — when shoulder to elbow anaesthesia required",
+    anatomy: `The brachial plexus (C5–T1) is blocked at two common ER levels:<br>
+    <strong>Interscalene</strong>: between anterior and middle scalene muscles at C6 level — covers shoulder, lateral arm. Misses ulnar (C8/T1).<br>
+    <strong>Supraclavicular</strong>: plexus bundles tightly above clavicle near subclavian artery — covers entire arm below shoulder. 
+    US-guided is <strong>strongly preferred</strong> due to adjacent lung/vessels.`,
+    indications: ["Shoulder dislocation (interscalene preferred)","Proximal humerus fractures","Humeral shaft fractures","Elbow fractures (supraclavicular)","Pre-hospital handover with ongoing shoulder trauma"],
+    contraindications: ["Contralateral phrenic nerve palsy (interscalene)","Contralateral pneumothorax","Coagulopathy (relative)","Infection at site"],
+    drugs: [
+      {drug:"Ropivacaine 0.5%", dose:"15–20 mL (interscalene)", onset:"15–20 min", duration:"8–12 hr"},
+      {drug:"Bupivacaine 0.25%", dose:"15–20 mL (supraclavicular)", onset:"15 min", duration:"8–14 hr"},
+      {drug:"Lidocaine 1.5%", dose:"20–30 mL (if shorter duration needed)", onset:"10 min", duration:"2–4 hr"},
+    ],
+    warning: "⚠️ MANDATORY US guidance. Pneumothorax risk (supraclavicular). Phrenic nerve palsy in 100% of interscalene blocks. Do NOT perform if contralateral diaphragm impaired.",
+    procedure: [
+      "US: High-frequency linear probe (10-15 MHz). Patient seated or supine, head slightly turned away.",
+      "INTERSCALENE: Probe at neck, lateral to sternocleidomastoid. Identify scalene muscles. Plexus appears as 'traffic lights' (hypoechoic rounds) between scalenes at C6.",
+      "In-plane needle approach from lateral to medial. Target: between upper and middle trunks.",
+      "Inject 15–20 mL, watch for hypoechoic spread around nerve bundle.",
+      "SUPRACLAVICULAR: Probe just above clavicle, lateral. Identify pulsatile subclavian artery. Plexus = 'bunch of grapes' superolateral to artery.",
+      "In-plane lateral approach. Target: between plexus and first rib. Avoid artery. Inject 20 mL."
+    ],
+    ytQuery: "interscalene brachial plexus block ultrasound emergency",
+    ytLink: "https://www.youtube.com/results?search_query=interscalene+brachial+plexus+block+ultrasound+guided+emergency",
+    notes: ["Interscalene = best for shoulder dislocation","Supraclavicular = most reliable for arm","Both require US — landmark technique has >5% pneumothorax risk","Always monitor SpO2 post-block (ipsilateral diaphragm paresis)"]
+  },
+  axillary: {
+    name: "Axillary Block",
+    subtitle: "DISTAL BRACHIAL PLEXUS — 4 NERVES",
+    region: "Upper Extremity",
+    difficulty: "moderate",
+    color: "#00e5c8",
+    trauma: "Forearm fractures, wrist injuries, hand trauma when wrist block insufficient — safest brachial plexus approach (no pneumo risk)",
+    anatomy: `At the axilla, the 4 terminal nerves — <strong>median, ulnar, radial, musculocutaneous</strong> — travel alongside the axillary artery within the axillary sheath. 
+    US-guided approach targets each nerve individually around the artery. 
+    Musculocutaneous nerve lies within coracobrachialis muscle, separate from sheath.`,
+    indications: ["Forearm and wrist fractures","Complex hand injuries","Elbow dislocations (with supplementation)","Burns to forearm/hand","When interscalene/supraclavicular too risky (COPD, contralateral injury)"],
+    contraindications: ["Unable to abduct arm (shoulder injury)","Axillary lymphadenopathy / masses","Local infection"],
+    drugs: [
+      {drug:"Ropivacaine 0.5%", dose:"5 mL per nerve (20 mL total)", onset:"15–20 min", duration:"8–12 hr"},
+      {drug:"Lidocaine 1.5% + Bupivacaine 0.25%", dose:"4 mL per nerve (mix)", onset:"10 min", duration:"6–8 hr"},
+    ],
+    warning: "⚠️ Aspirate before each injection (axillary artery/vein nearby). Consider EMLA if time permits for skin.",
+    procedure: [
+      "Position: Arm abducted 90°, elbow flexed, hand behind head.",
+      "US: Linear probe in axilla, transverse to neurovascular bundle. Identify pulsatile axillary artery.",
+      "Identify nerves: Median (anteromedial to artery), Ulnar (posteromedial), Radial (posterior to artery, between artery and humerus), Musculocutaneous (within coracobrachialis, lateral).",
+      "In-plane or out-of-plane needle. Inject 5 mL around each nerve, watching spread.",
+      "Musculocutaneous requires separate injection into coracobrachialis muscle.",
+      "Wait 15–20 min. Test median (thenar), ulnar (little finger), radial (first dorsal web space), musculocutaneous (lateral forearm)."
+    ],
+    ytQuery: "axillary block ultrasound guided emergency brachial plexus",
+    ytLink: "https://www.youtube.com/results?search_query=axillary+block+ultrasound+guided+emergency+forearm",
+    notes: ["Safest brachial plexus approach — NO pneumothorax risk","Requires arm abduction — may not be possible with shoulder injury","4 separate injections increase procedure time","Consider adding medial cutaneous forearm nerve for tourniquet coverage"]
+  },
+  serratus: {
+    name: "Serratus Anterior Plane Block",
+    subtitle: "LATERAL THORACIC WALL — FASCIAL PLANE",
+    region: "Thorax",
+    difficulty: "moderate",
+    color: "#f5a623",
+    trauma: "Multiple rib fractures, flail chest, pneumothorax pain, lateral thoracic trauma — KEY block for improving respiratory mechanics",
+    anatomy: `The intercostobrachial and long thoracic nerve, along with lateral branches of intercostal nerves (T2–T9), 
+    travel in the fascial plane between serratus anterior and latissimus dorsi (superficial SAP) or 
+    between serratus and intercostals (deep SAP). 
+    Large-volume injection spreads to cover <strong>lateral hemithorax ribs 3–9</strong>. 
+    US target: <strong>lateral chest wall, 4th–5th rib midaxillary line</strong>.`,
+    indications: ["Multiple rib fractures (3+ ribs)", "Flail chest — improves tidal volume, reduces work of breathing","Post-traumatic haemothorax / pneumothorax pain","Anterior chest wall trauma","Thoracostomy / chest drain insertion analgesia"],
+    contraindications: ["Infection at site","Coagulopathy (relative, caution)","Unable to position laterally (use sitting or lateral decubitus if possible)"],
+    drugs: [
+      {drug:"Ropivacaine 0.375%", dose:"30–40 mL (covers T2–T9)", onset:"15–20 min", duration:"12–18 hr"},
+      {drug:"Bupivacaine 0.25%", dose:"30 mL max (watch toxicity)", onset:"15–20 min", duration:"12–18 hr"},
+      {drug:"Liposomal bupivacaine (Exparel)", dose:"20 mL if available", onset:"15 min", duration:"72 hr"},
+    ],
+    warning: "⚠️ Large volume block — calculate max dose carefully (3 mg/kg bupivacaine, 3.5 mg/kg ropivacaine). Monitor for LAST. Ultrasound MANDATORY — do not do landmark.",
+    procedure: [
+      "Position: Lateral decubitus or sitting up, affected side up. Or supine with arm abducted.",
+      "US: Linear probe longitudinal at midaxillary line, 4th–5th rib. Identify latissimus dorsi (superficial), serratus anterior (deeper, attaches to rib), intercostals.",
+      "SUPERFICIAL SAP: Target plane between LD and serratus anterior. Most common for rib fractures.",
+      "In-plane needle from anterior to posterior. When tip seen between LD and serratus, inject 1–2 mL to confirm spread (plane opens up).",
+      "Inject 20–40 mL slowly. Watch for hydrodissection of fascial plane — should see dark fluid separating LD from serratus.",
+      "DEEP SAP: Target between serratus and ribs/intercostals — use for more posterior rib involvement."
+    ],
+    ytQuery: "serratus anterior plane block rib fractures ultrasound ER",
+    ytLink: "https://www.youtube.com/results?search_query=serratus+anterior+plane+block+rib+fractures+ultrasound+emergency",
+    notes: ["Single injection covers multiple rib levels — far superior to individual intercostal blocks","Can repeat at 12 hours or use catheter for infusion in ICU","Superficial SAP: between LD and serratus = more consistent coverage","Combine with ESP block for posterior rib fractures","Clinically: patients breathe deeper, less splinting, better oxygenation within 30 min"]
+  },
+  erector: {
+    name: "Erector Spinae Plane Block (ESP)",
+    subtitle: "PARAVERTEBRAL EQUIVALENT — POSTERIOR APPROACH",
+    region: "Thorax",
+    difficulty: "moderate",
+    color: "#f5a623",
+    trauma: "Posterior / lateral rib fractures (multiple levels), thoracic vertebral fractures, scapular fractures, posterior chest trauma",
+    anatomy: `Local anaesthetic injected deep to erector spinae muscle (ESP), superficial to transverse processes. 
+    The drug tracks cephalocaudally <strong>spreading 4–5 dermatomal levels</strong> and anteriorly into paravertebral space 
+    via costotransverse foramen, blocking dorsal AND ventral rami. 
+    US target: transverse process of <strong>T4–T5 (for mid-chest)</strong>, probe parasagittal.`,
+    indications: ["Posterior rib fractures (multiple)","Thoracolumbar junction injuries","Scapular fractures","Posterior chest wall trauma","Alternative to epidural in anticoagulated patients"],
+    contraindications: ["Cannot position patient prone or lateral (if haemodynamically unstable)","Active infection at injection site","Untreated severe coagulopathy (relative — safer than epidural)"],
+    drugs: [
+      {drug:"Ropivacaine 0.375%", dose:"20–30 mL per level (spreads 4–5 levels)", onset:"15–20 min", duration:"12–18 hr"},
+      {drug:"Bupivacaine 0.25%", dose:"20–25 mL", onset:"15 min", duration:"12–16 hr"},
+    ],
+    warning: "⚠️ Injection must be DEEP to erector spinae — if superficial, no spread to target. US confirmation of spread essential. Watch for LAST with large volumes.",
+    procedure: [
+      "Position: Sitting, lateral, or prone if possible. Identify target spinal level (count ribs/vertebrae).",
+      "US: Linear probe in parasagittal plane 3 cm lateral to midline. Identify transverse process (flat, rectangular), erector spinae overlying.",
+      "Target: between erector spinae and tip of transverse process.",
+      "In-plane needle from caudal to cephalad. Advance to contact transverse process tip.",
+      "Hydrolocalise: inject 1–2 mL saline. Should see the erector spinae lift off the transverse process.",
+      "Inject full 20–30 mL. Watch for cephalocaudal spread deep to erector spinae."
+    ],
+    ytQuery: "erector spinae plane block ESP rib fractures emergency ultrasound",
+    ytLink: "https://www.youtube.com/results?search_query=erector+spinae+plane+block+ESP+rib+fractures+ultrasound+trauma",
+    notes: ["Safer than epidural — more superficial, less risk of neuraxial complication","Bilateral blocks possible for bilateral rib fractures","Can insert catheter for continuous infusion","Some centres use as standard of care for 3+ rib fractures","For flail chest: consider SAP + ESP combination"]
+  },
+  intercostal: {
+    name: "Intercostal Nerve Block",
+    subtitle: "SINGLE-LEVEL RIB BLOCK",
+    region: "Thorax",
+    difficulty: "easy",
+    color: "#f5a623",
+    trauma: "Single or isolated rib fractures, chest drain insertion site analgesia, lateral chest wall lacerations",
+    anatomy: `Intercostal nerve, artery, and vein travel in the costal groove on the <strong>inferior margin</strong> of each rib. 
+    Nerve lies lowest in the NVB (vein, artery, nerve — inferior to superior). 
+    Injection at the <strong>angle of the rib</strong> (6–8 cm from midline posteriorly) gives best spread. 
+    Must stay superficial to pleura — typically 5–8 mm depth.`,
+    indications: ["Single rib fracture analgesia","Chest drain insertion site (single level)","Isolated lateral chest wall trauma","Procedural: thoracic biopsy site"],
+    contraindications: ["Multiple rib fractures (use SAP/ESP instead — more efficient)","Coagulopathy","Infection overlying"],
+    drugs: [
+      {drug:"Bupivacaine 0.5%", dose:"3–4 mL per level", onset:"5–10 min", duration:"6–12 hr"},
+      {drug:"Ropivacaine 0.5%", dose:"3–4 mL per level", onset:"5–10 min", duration:"8–14 hr"},
+      {drug:"Lidocaine 1%", dose:"3–4 mL (short procedures)", onset:"5 min", duration:"1–2 hr"},
+    ],
+    warning: "⚠️ Pneumothorax risk (~1%). Never exceed 4 mL per level. Must stay above pleura. If using at multiple levels, calculate cumulative max dose. Consider US guidance.",
+    procedure: [
+      "Position: Sitting or lateral, or prone if stable. Palpate fractured rib.",
+      "Target: angle of rib, ~6–8 cm from midline posteriorly (lateral to sacrospinalis).",
+      "Skin prep. 23G needle aimed upward (slightly cephalad) at the inferior edge of the rib.",
+      "Walk needle off inferior rib margin — advance 2–3 mm below the rib into the subcostal groove.",
+      "Aspirate (check for air = pneumothorax, blood = intercostal vessel). If clear, inject 3–4 mL.",
+      "Apply pressure. If US-guided: use linear probe in-plane for direct visualisation."
+    ],
+    ytQuery: "intercostal nerve block rib fracture ER procedure",
+    ytLink: "https://www.youtube.com/results?search_query=intercostal+nerve+block+rib+fracture+emergency+procedure",
+    notes: ["Pneumothorax risk — pre-block CXR recommended","For 3+ ribs: serratus or ESP far more efficient","Block 1 level above AND below fracture for adequate coverage","Short duration — bupivacaine preferred over lignocaine","US guidance reduces complication risk significantly"]
+  },
+  fascia: {
+    name: "Fascia Iliaca Compartment Block (FICB)",
+    subtitle: "3-IN-1 INGUINAL BLOCK — HIP & FEMUR",
+    region: "Lower Extremity",
+    difficulty: "easy",
+    color: "#ff4d6d",
+    trauma: "Neck of femur (NOF) fractures, hip fractures, femoral shaft fractures, proximal femur — most commonly performed ER lower limb block",
+    anatomy: `The fascia iliaca compartment contains the femoral nerve, lateral femoral cutaneous nerve (LFCN), and (variably) the obturator nerve. 
+    Injecting <strong>large volume (40 mL)</strong> into this compartment 
+    spreads medially to block all 3. 
+    US-guided landmark: linear probe over inguinal ligament, 
+    identify iliopsoas muscle and fascia iliaca above it.`,
+    indications: ["NOF / neck of femur fracture (most common use)","Femoral shaft fractures","Hip dislocation","Proximal femur fractures","Positioning for X-ray / CT in hip fracture patients"],
+    contraindications: ["Local infection","Prior inguinal surgery (altered anatomy)","Femoral vascular graft","Inability to assess neurology post-block"],
+    drugs: [
+      {drug:"Ropivacaine 0.2–0.375%", dose:"40 mL (MUST be high volume for spread)", onset:"15–20 min", duration:"12–18 hr"},
+      {drug:"Bupivacaine 0.125–0.25%", dose:"40 mL", onset:"15–20 min", duration:"12–16 hr"},
+      {drug:"Levobupivacaine 0.25%", dose:"40 mL if available", onset:"15 min", duration:"12–18 hr"},
+    ],
+    warning: "⚠️ Volume is critical — 40 mL needed for 3-in-1 spread. Less volume = femoral nerve only (= femoral nerve block). Aspirate to avoid femoral vessel injection.",
+    procedure: [
+      "Position: Supine. Mark inguinal ligament (ASIS to pubic tubercle). Divide ligament into thirds.",
+      "LANDMARK: Identify junction of medial 2/3 and lateral 1/3 of inguinal ligament. Go 1–2 cm below this point.",
+      "22G needle perpendicular to skin. Advance through 2 fascial 'pops' — fascia lata, then fascia iliaca.",
+      "Aspirate. Inject 40 mL hydrodissecting the fascia iliaca plane.",
+      "US-GUIDED (preferred): Linear probe inguinal, transverse. Identify femoral artery (pulsatile), femoral nerve (lateral, hyperechoic). Fascia iliaca = thin hyperechoic line over iliopsoas.",
+      "In-plane or out-of-plane needle, target deep to fascia iliaca and lateral to femoral nerve. Inject 40 mL watching spread in the plane."
+    ],
+    ytQuery: "fascia iliaca compartment block NOF hip fracture ultrasound ER",
+    ytLink: "https://www.youtube.com/results?search_query=fascia+iliaca+compartment+block+hip+fracture+ultrasound+emergency",
+    notes: ["Single most useful ER lower limb block — simple, high volume, few complications","Consider in ALL hip fractures on arrival — reduces opioid requirements, delirium","Landmark approach acceptable but US improves reliability","Can be performed by nurse with training in many systems","Document post-block neurology for baseline comparison"]
+  },
+  femoral: {
+    name: "Femoral Nerve Block",
+    subtitle: "FEMORAL TRIANGLE — SINGLE NERVE",
+    region: "Lower Extremity",
+    difficulty: "moderate",
+    color: "#ff4d6d",
+    trauma: "Femoral shaft fractures, knee fractures, patella fractures, distal femur injuries",
+    anatomy: `The femoral nerve (L2–L4) lies <strong>lateral to the femoral artery</strong> in the femoral triangle, beneath the fascia iliaca. 
+    US-guided approach: identify artery, nerve appears as a bright hyperechoic triangular/oval structure just lateral to artery. 
+    Covers anterior thigh, medial leg (saphenous branch), and knee.`,
+    indications: ["Femoral shaft fractures","Distal femur / supracondylar fractures","Patella fractures","Knee trauma (anterior compartment)","Pre-hospital splinting analgesia"],
+    contraindications: ["Femoral vascular surgery / prosthetic graft","Inguinal lymphadenopathy / infection","Anticoagulation (relative)"],
+    drugs: [
+      {drug:"Ropivacaine 0.5%", dose:"15–20 mL", onset:"15–20 min", duration:"10–14 hr"},
+      {drug:"Bupivacaine 0.25–0.5%", dose:"15–20 mL", onset:"15 min", duration:"12–18 hr"},
+    ],
+    warning: "⚠️ Femoral artery is medial — aspirate. Avoid intravascular injection. Note: does NOT cover posterior thigh/knee (needs sciatic supplement).",
+    procedure: [
+      "US: Linear probe in femoral triangle (inguinal crease). Identify femoral artery (pulsatile, anechoic) and vein (lateral pressure compressible).",
+      "Femoral nerve: Hyperechoic honeycomb/triangular structure lateral and slightly posterior to artery.",
+      "In-plane lateral approach. Advance needle toward nerve.",
+      "Inject 15–20 mL. Watch hypoechoic spread around nerve — circumferential spread ideal.",
+      "LANDMARK (if no US): 1 cm lateral to femoral arterial pulsation, 1 cm below inguinal ligament. 2 fascial clicks (fascia lata, fascia iliaca).",
+      "Test: quadriceps strength (weak = success), sensory loss medial thigh and leg."
+    ],
+    ytQuery: "femoral nerve block ultrasound guided emergency femur fracture",
+    ytLink: "https://www.youtube.com/results?search_query=femoral+nerve+block+ultrasound+emergency+femur+fracture",
+    notes: ["FICB with 40 mL gives similar or better effect with less precision required","Femoral nerve block better for isolated femur shaft vs FICB","Add sciatic nerve block for complete lower limb","Motor block of quadriceps — patient cannot weight bear — document and communicate to nursing staff","Consider catheter placement in ongoing trauma management"]
+  },
+  ankle: {
+    name: "Ankle Block",
+    subtitle: "5-NERVE COMPLETE FOOT ANAESTHESIA",
+    region: "Lower Extremity",
+    difficulty: "moderate",
+    color: "#ff4d6d",
+    trauma: "Open foot fractures, foot lacerations, forefoot and midfoot injuries, debridement of plantar wounds",
+    anatomy: `5 nerves supply the foot, all accessible at the ankle:<br>
+    <strong>Posterior tibial</strong> (deep — largest, plantar foot) behind medial malleolus<br>
+    <strong>Sural</strong> (lateral border) between lateral malleolus and Achilles<br>
+    <strong>Superficial peroneal</strong> (dorsum) anterior ankle, subcutaneous<br>
+    <strong>Deep peroneal</strong> (web space 1–2) beside dorsalis pedis<br>
+    <strong>Saphenous</strong> (medial) anterior to medial malleolus, subcutaneous`,
+    indications: ["Open fractures of forefoot / midfoot","Plantar laceration / foreign body","Foot burns requiring debridement","Toe amputations","Clubfoot manipulation"],
+    contraindications: ["Active cellulitis / infection at injection site","Peripheral vascular disease (relative — posterior tibial nerve caution)","Compartment syndrome workup (may mask)"],
+    drugs: [
+      {drug:"Ropivacaine 0.5%", dose:"4–5 mL per nerve (20–25 mL total)", onset:"15–20 min", duration:"12–18 hr"},
+      {drug:"Bupivacaine 0.25%", dose:"3–5 mL per nerve", onset:"15 min", duration:"12–16 hr"},
+    ],
+    warning: "⚠️ Posterior tibial: aspirate (adjacent artery). NO epinephrine (end-circulation concerns). 5 injections required for complete block.",
+    procedure: [
+      "POSTERIOR TIBIAL (most important): Patient prone/lateral. Behind medial malleolus, just posterior to tibial artery pulsation. Insert needle at 90°, 4–5 mL lateral to artery.",
+      "SURAL: Posterior/lateral ankle between Achilles and lateral malleolus. Subcutaneous injection 3–4 mL as you advance laterally.",
+      "SUPERFICIAL PERONEAL: Anterior ankle at level of malleoli, subcutaneous fan injection from fibula to mid-dorsum, 5–6 mL.",
+      "DEEP PERONEAL: EHL tendon at ankle crease. Insert needle lateral to EHL. Target anterior between EHL and EDL, near dorsalis pedis. Aspirate. 3–4 mL.",
+      "SAPHENOUS: Medial to EHL at ankle crease. Subcutaneous infiltration 2–3 mL anterior to medial malleolus.",
+      "Wait 20 minutes for all 5 nerves. Test each territory before proceeding."
+    ],
+    ytQuery: "ankle block 5 nerve complete foot anaesthesia emergency",
+    ytLink: "https://www.youtube.com/results?search_query=ankle+block+5+nerve+complete+foot+emergency+procedure",
+    notes: ["Complete foot anaesthesia — excellent for extensive foot trauma","5 injections required — consider patient comfort, pre-medicate if needed","US for posterior tibial nerve significantly improves success","For toes only: digital block + sural block may be sufficient","Time-consuming (~15 min for all 5) — start early while other workup ongoing"]
+  },
+  popliteal: {
+    name: "Popliteal Sciatic Block",
+    subtitle: "SCIATIC NERVE — POSTERIOR KNEE",
+    region: "Lower Extremity",
+    difficulty: "moderate",
+    color: "#ff4d6d",
+    trauma: "Distal leg, ankle and foot trauma — covers entire lower leg below knee except medial strip (saphenous). Ideal combined with femoral/saphenous for total coverage.",
+    anatomy: `The sciatic nerve bifurcates into <strong>tibial and common peroneal</strong> at the apex of the popliteal fossa, 
+    usually 4–7 cm above popliteal crease. 
+    US-guided: large hyperechoic oval nerve in popliteal fossa, deep to popliteal vessels. 
+    Target injection at or just proximal to bifurcation.`,
+    indications: ["Distal tibia/fibula fractures","Ankle fractures/dislocations","Calcaneal fractures","Foot crush injuries","Combined with femoral nerve block for below-knee amputation analgesia"],
+    contraindications: ["Pre-existing sciatic neuropathy","Infection at site"],
+    drugs: [
+      {drug:"Ropivacaine 0.5%", dose:"20–25 mL", onset:"20–30 min (large nerve)", duration:"12–18 hr"},
+      {drug:"Bupivacaine 0.375%", dose:"20 mL", onset:"20–30 min", duration:"14–18 hr"},
+    ],
+    warning: "⚠️ Long onset time (20–30 min). Large nerve — ensure full circumferential spread. Motor block of all ankle/foot movements — document and warn patient/staff.",
+    procedure: [
+      "Position: Prone (ideal), or lateral with knee slightly flexed, or supine with leg elevated.",
+      "US: Linear probe posterior knee, transverse. Scan proximally from crease until sciatic nerve seen as single large hyperechoic oval (before bifurcation).",
+      "Identify tibial nerve (larger, medial), common peroneal (smaller, lateral). Target injection at or just proximal to bifurcation.",
+      "In-plane lateral approach, or out-of-plane — advance needle to sciatic nerve.",
+      "Perineural injection: watch hypoechoic LA surround nerve — 'donut sign'. Inject 20–25 mL.",
+      "LATERAL APPROACH (supine patient): US probe lateral posterior thigh. Sciatic nerve deep, approached from lateral in-plane."
+    ],
+    ytQuery: "popliteal sciatic nerve block ultrasound emergency lower leg",
+    ytLink: "https://www.youtube.com/results?search_query=popliteal+sciatic+nerve+block+ultrasound+guided+emergency",
+    notes: ["Longest onset of common ER blocks — inject early","Excellent for complex foot/ankle injuries","Foot drop post-block — must communicate to all providers and document","Combine with saphenous nerve block for complete below-knee coverage","Prone or lateral position may be challenging in polytrauma — use lateral approach"]
+  },
+  infraorbital: {
+    name: "Infraorbital Nerve Block",
+    subtitle: "CN V2 — MIDFACE ANAESTHESIA",
+    region: "Head / Face",
+    difficulty: "easy",
+    color: "#a78bfa",
+    trauma: "Zygomatic fractures, midface lacerations, upper lip lacerations, nasal fractures with adjacent soft tissue injury",
+    anatomy: `The infraorbital nerve (branch of CN V2) exits the <strong>infraorbital foramen</strong> 
+    1 cm below the orbital rim, in line with the medial limbus of the iris. 
+    Intraoral approach (less pain, avoids skin scar) or transcutaneous approach. 
+    Covers: ipsilateral lower eyelid, lateral nose, cheek, upper lip, anterior upper teeth/gum.`,
+    indications: ["Upper lip lacerations","Infraorbital rim fractures","Zygomatic complex fractures","Nasal lacerations / fracture manipulation","Cheek lacerations"],
+    contraindications: ["Distorted anatomy (severe facial trauma may alter foramen position)","Infection at site"],
+    drugs: [
+      {drug:"Lidocaine 1% ± 1:100,000 epi", dose:"1–2 mL (foramen injection)", onset:"3–5 min", duration:"1–2 hr"},
+      {drug:"Bupivacaine 0.25%", dose:"1–2 mL", onset:"5–10 min", duration:"6–8 hr"},
+    ],
+    warning: "⚠️ Do NOT advance needle into foramen — periorbital injection risk. 1–2 mL only. Aspirate. Intraoral approach avoids facial haematoma.",
+    procedure: [
+      "INTRAORAL APPROACH (preferred): Upper lip retracted. Insert needle into upper buccal sulcus adjacent to upper canine/premolar.",
+      "Advance needle toward infraorbital foramen — palpate externally with other hand.",
+      "Foramen location: 1 cm below orbital rim, medial limbus line. Do NOT enter foramen.",
+      "Aspirate. Inject 1–2 mL slowly while palpating external cheek for visible bleb.",
+      "TRANSCUTANEOUS: Direct injection over foramen through cheek skin, 1–2 mL deposited over (not into) foramen.",
+      "Test: Ask patient if cheek/lip feels numb in 3–5 minutes."
+    ],
+    ytQuery: "infraorbital nerve block intraoral approach ER laceration",
+    ytLink: "https://www.youtube.com/results?search_query=infraorbital+nerve+block+intraoral+emergency+laceration",
+    notes: ["Intraoral approach preferred — no skin scar, less pain","Right side: surgeon's right = patient's left — confirm side","Small volume (1–2 mL) sufficient — more causes periorbital spread","Bilateral infraorbital blocks for midline lip lacerations","Useful as adjunct before facial fracture manipulation"]
+  },
+  mental: {
+    name: "Mental Nerve Block",
+    subtitle: "CN V3 — LOWER LIP & CHIN",
+    region: "Head / Face",
+    difficulty: "easy",
+    color: "#a78bfa",
+    trauma: "Lower lip lacerations, chin lacerations, mandibular fractures (anterior), lower incisor injuries",
+    anatomy: `The mental nerve (terminal branch of CN V3 / inferior alveolar nerve) exits the <strong>mental foramen</strong> 
+    between 1st and 2nd premolars, below the premolar roots, midway between alveolar margin and lower border of mandible. 
+    Intraoral or extraoral approach. 
+    Covers: ipsilateral lower lip, chin, and adjacent gingiva.`,
+    indications: ["Lower lip lacerations","Chin lacerations","Inferior mandibular fractures","Lower incisor dental trauma","Chin/mental region abscesses"],
+    contraindications: ["Mandibular fracture distorting foramen position (relative)","Local infection"],
+    drugs: [
+      {drug:"Lidocaine 1-2%", dose:"1–2 mL near foramen", onset:"3–5 min", duration:"1–2 hr"},
+      {drug:"Bupivacaine 0.25%", dose:"1–2 mL", onset:"5 min", duration:"6–8 hr"},
+    ],
+    warning: "⚠️ 1–2 mL only — injecting too much can diffuse into CN V3 trunk causing widespread numbness. Aspirate first (mental vessels nearby).",
+    procedure: [
+      "INTRAORAL (preferred): Retract lower lip. Identify lower first and second premolars.",
+      "Insert needle into lower buccal sulcus at level of 1st/2nd premolar junction, mucosa parallel.",
+      "Mental foramen is ~1 cm apical (inferior) to gumline between premolars. Advance toward foramen.",
+      "Do NOT enter foramen. Palpate external chin with other hand to guide depth.",
+      "Aspirate. Inject 1–2 mL slowly near foramen opening.",
+      "TRANSCUTANEOUS: Direct approach through chin skin over palpated foramen, 1–2 mL subperiosteal."
+    ],
+    ytQuery: "mental nerve block intraoral lower lip laceration emergency",
+    ytLink: "https://www.youtube.com/results?search_query=mental+nerve+block+intraoral+approach+emergency+lower+lip",
+    notes: ["Bilateral mental blocks for midline chin lacerations","Intraoral approach avoids needle track across chin","Test: lower lip and chin numbness within 5 min","Useful in children for lower lip lacerations — less distressing than field block","Can supplement with local infiltration at wound edges for complete anaesthesia"]
+  }
+};
+
+function showBlock(id) {
+  const b = blocks[id];
+  if (!b) return;
+
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  const navItem = document.querySelector(`[data-block="${id}"]`);
+  if (navItem) navItem.classList.add('active');
+
+  const diffMap = { easy: 'diff-easy', moderate: 'diff-moderate', advanced: 'diff-advanced' };
+  const diffLabel = { easy: 'Easy', moderate: 'Moderate', advanced: 'Advanced' };
+
+  const drugsRows = b.drugs.map(d => `
+    <tr>
+      <td>${d.drug}</td>
+      <td>${d.dose}</td>
+      <td>${d.onset}</td>
+      <td>${d.duration}</td>
+    </tr>
+  `).join('');
+
+  const steps = b.procedure.map(s => `<li>${s}</li>`).join('');
+  const indications = b.indications.map(i => `<li>${i}</li>`).join('');
+  const contraindications = b.contraindications.map(c => `<li class="warn">${c}</li>`).join('');
+  const notes = b.notes.map(n => `<li class="note">${n}</li>`).join('');
+
+  document.getElementById('block-content').innerHTML = `
+    <div class="block-header">
+      <div class="block-title-area">
+        <h2>${b.name}</h2>
+        <div class="subtitle">${b.subtitle}</div>
+        <div style="margin-top:8px;font-size:12px;color:var(--muted);">
+          <span style="color:var(--accent)">▸</span> ${b.region} &nbsp;·&nbsp;
+          <span style="color:var(--accent3)">${b.trauma}</span>
+        </div>
+      </div>
+      <div class="${'difficulty-badge ' + diffMap[b.difficulty]}">${diffLabel[b.difficulty]}</div>
+    </div>
+
+    <div class="us-note">⚡ Ultrasound-guided preferred for all blocks where available</div>
+
+    <div class="content-cols">
+      <div class="content-box">
+        <div class="box-title">Indications</div>
+        <ul class="bullet-list">${indications}</ul>
+      </div>
+      <div class="content-box">
+        <div class="box-title">Contraindications</div>
+        <ul class="bullet-list">${contraindications}</ul>
+      </div>
+    </div>
+
+    <div class="content-box full" style="margin-bottom:20px">
+      <div class="box-title">Anatomy & Target</div>
+      <p class="anatomy-text">${b.anatomy}</p>
+    </div>
+
+    <div class="content-box full" style="margin-bottom:20px">
+      <div class="box-title">Drug Selection</div>
+      <table class="drug-table">
+        <thead>
+          <tr>
+            <th>Drug</th>
+            <th>Dose / Volume</th>
+            <th>Onset</th>
+            <th>Duration</th>
+          </tr>
+        </thead>
+        <tbody>${drugsRows}</tbody>
+      </table>
+      <div style="margin-top:14px;padding:10px 14px;background:rgba(255,77,109,0.07);border-left:3px solid var(--accent2);border-radius:4px;font-size:12.5px;color:#ffb3c1;line-height:1.6">
+        ${b.warning}
+      </div>
+    </div>
+
+    <div class="content-box full" style="margin-bottom:20px">
+      <div class="box-title">Procedure Steps</div>
+      <ol class="procedure-steps">${steps}</ol>
+    </div>
+
+    <div class="content-box full" style="margin-bottom:20px">
+      <div class="box-title">Tips & Pearls</div>
+      <ul class="bullet-list">${notes}</ul>
+    </div>
+
+    <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:16px 0 8px">
+      <a class="yt-button" href="${b.ytLink}" target="_blank">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M23.495 6.205a3.007 3.007 0 0 0-2.088-2.088c-1.87-.501-9.396-.501-9.396-.501s-7.507-.01-9.396.501A3.007 3.007 0 0 0 .527 6.205a31.247 31.247 0 0 0-.522 5.805 31.247 31.247 0 0 0 .522 5.783 3.007 3.007 0 0 0 2.088 2.088c1.868.502 9.396.502 9.396.502s7.506 0 9.396-.502a3.007 3.007 0 0 0 2.088-2.088 31.247 31.247 0 0 0 .5-5.783 31.247 31.247 0 0 0-.5-5.805zM9.609 15.601V8.408l6.264 3.602z"/></svg>
+        Search YouTube: ${b.name} Procedure
+      </a>
+      <span style="font-size:11px;color:var(--muted);font-family:'IBM Plex Mono',monospace">Opens YouTube search for procedural video</span>
+    </div>
+  `;
+
+  document.getElementById('overview-view').classList.add('hidden');
+  document.getElementById('block-detail').classList.add('visible');
+  document.getElementById('block-detail').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  window.scrollTo(0, 0);
+}
+
+function showOverview() {
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('overview-view').classList.remove('hidden');
+  document.getElementById('block-detail').classList.remove('visible');
+}
+</script>
+</body>
+</html>
